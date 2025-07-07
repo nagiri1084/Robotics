@@ -1,12 +1,14 @@
 using System.Collections;
 using System.Collections.Generic;
-using Unity.Robotics.Casting.Project;
 using UnityEngine;
 using static UnityEngine.GraphicsBuffer;
 using UnityEngine.Animations.Rigging;
 
 public class EndEffectorPath : MonoBehaviour
 {
+    RobotSignalManager signalManager;
+    public string robotID = "Robot_01";
+
     [Header("로봇 제어 대상 (end-effector)")]
     public Transform endEffector;
 
@@ -19,7 +21,6 @@ public class EndEffectorPath : MonoBehaviour
 
     [Header("저장된 경로")]
     public List<Transform> pathPoints = new List<Transform>();
-    private RobotController robotController;
     private string path = "Assets/Json/";
     private int currentIndex = 0;
     public bool isMoving = false;
@@ -39,7 +40,8 @@ public class EndEffectorPath : MonoBehaviour
 
     private void Start()
     {
-        robotController = this.GetComponent<RobotController>();
+        robotID = this.gameObject.name;
+        signalManager = RobotSignalManager.Instance;
         path = path + this.gameObject.name + "/PathPoints.json";
     }
 
@@ -119,8 +121,7 @@ public class EndEffectorPath : MonoBehaviour
     {
         if (pathPoints.Count == 0) return;
 
-        robotController.IKRigBuilder.enabled = true;
-        robotController.IKAnimator.enabled = true;
+        signalManager.SetMode(robotID, RobotMode.Simulate); // 자동 모드로 전환
         currentIndex = 0;
         isMoving = true;
         MoveToPoint(pathPoints[currentIndex]);

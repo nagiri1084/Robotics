@@ -4,7 +4,6 @@ using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
-using Unity.Robotics.Casting.Project;
 
 public class MonitoringUIManaged : MonoBehaviour
 {
@@ -30,66 +29,6 @@ public class MonitoringUIManaged : MonoBehaviour
         //    SliderMonitor();
         //GetGripperPosition();
         //GetGripperQuaternion();
-    }
-
-    void SliderMonitor()
-    {
-        if (controller == null || controller.articulationChain == null)
-        {
-            return;
-        }
-        foreach (var joint in controller.articulationChain)
-        {
-            // slider가 null이거나 joint의 index가 slider 배열의 범위를 벗어나는 경우를 확인
-            if (slider == null || joint.index < 1 || joint.index > slider.Length)
-            {
-                continue; 
-            }
-
-            float angle = joint.xDrive.target; // Joint 현재 각도
-
-            // 슬라이더 각도 정규화 (0~1 범위로 변환)
-            float limitRange = Mathf.Abs(joint.xDrive.lowerLimit) + Mathf.Abs(joint.xDrive.upperLimit);
-            float angleNormalized = (angle - joint.xDrive.lowerLimit) / limitRange;
-            slider[joint.index-1].value = angleNormalized;
-
-            // 슬라이더의 텍스트 업데이트
-            slider[joint.index-1].GetComponentInChildren<TextMeshProUGUI>().text = $"{joint.name}: {angle}°";
-        }
-    }
-
-    void SliderControl()
-    {
-        if (controller == null || controller.articulationChain == null)
-        {
-            return;
-        }
-        foreach (var joint in controller.articulationChain)
-        {
-            // slider가 null이거나 joint index가 slider 배열의 범위를 벗어나는 경우
-            if (slider == null || joint.index < 1 || joint.index > slider.Length)
-            {
-                continue;
-            }
-
-            // 슬라이더 값을 0~1 범위로 받아옴
-            float sliderValue = slider[joint.index - 1].value;
-
-            // 조인트의 제한 각도 가져오기
-            ArticulationDrive drive = joint.xDrive;
-            float lower = drive.lowerLimit;
-            float upper = drive.upperLimit;
-
-            // 슬라이더 값을 실제 각도로 변환
-            float targetAngle = Mathf.Lerp(lower, upper, sliderValue);
-
-            // target 값 설정
-            drive.target = targetAngle;
-            joint.xDrive = drive;
-
-            // 텍스트 표시 업데이트
-            slider[joint.index - 1].GetComponentInChildren<TextMeshProUGUI>().text = $"{joint.name}: {targetAngle:F1}°";
-        }
     }
 
     //로봇의 Gripper 위치 xyz 값 가져오는 기능

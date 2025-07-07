@@ -1,14 +1,13 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using Unity.Robotics.Casting.Project;
 
 public class JointController : MonoBehaviour
 {
-    Unity.Robotics.Casting.Project.RobotController controller;
+    public RobotController controller;
 
-    public Unity.Robotics.Casting.Project.RotationDirection direction;
-    public Unity.Robotics.Casting.Project.ControlType controltype;
+    public RotationDirection direction;
+    public ControlType controltype;
     public float speed;
     public float torque;
     public float acceleration;
@@ -18,7 +17,7 @@ public class JointController : MonoBehaviour
     void Start()
     {
         direction = 0;
-        controller = (Unity.Robotics.Casting.Project.RobotController)this.GetComponentInParent(typeof(Unity.Robotics.Casting.Project.RobotController));
+        controller = this.GetComponentInParent<RobotController>();
         joint = this.GetComponent<ArticulationBody>();
         controller.UpdateControlType(this);
         speed = controller.speed;
@@ -36,7 +35,7 @@ public class JointController : MonoBehaviour
 
         if (joint.jointType != ArticulationJointType.FixedJoint)
         {
-            if (controltype == Unity.Robotics.Casting.Project.ControlType.PositionControl)
+            if (controltype == ControlType.PositionControl)
             {
                 ArticulationDrive currentDrive = joint.xDrive;
                 float newTargetDelta = (int)direction * Time.fixedDeltaTime * speed;
