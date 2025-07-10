@@ -42,7 +42,7 @@ public class EndEffectorPath : MonoBehaviour
     {
         robotID = this.gameObject.name;
         signalManager = RobotSignalManager.Instance;
-        path = path + this.gameObject.name + "/PathPoints.json";
+        path = path + "/" + this.gameObject.name + "PathPoints.json";
     }
 
     public void SavePointsToJson()

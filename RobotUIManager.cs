@@ -31,15 +31,15 @@ public class RobotUIManager : MonoBehaviour
         signalManager = RobotSignalManager.Instance;
 
         // 버튼 이벤트 연결
-        btnHome.onClick.AddListener(() => signalManager.ResetAllSignals());
+        btnHome.onClick.AddListener(() => signalManager.ResetAllSignals(robotID));
         btnHome.onClick.AddListener(() => signalManager.SetMode(robotID, RobotMode.Idle));
-        btnAuto.onClick.AddListener(() => signalManager.ResetAllSignals());
+        btnAuto.onClick.AddListener(() => signalManager.ResetAllSignals(robotID));
         btnAuto.onClick.AddListener(() => signalManager.SetMode(robotID, RobotMode.Auto));
-        btnManual.onClick.AddListener(() => signalManager.ResetAllSignals());
+        btnManual.onClick.AddListener(() => signalManager.ResetAllSignals(robotID));
         btnManual.onClick.AddListener(() => signalManager.SetMode(robotID, RobotMode.Manual));
-        btnSimul.onClick.AddListener(() => signalManager.ResetAllSignals());
+        btnSimul.onClick.AddListener(() => signalManager.ResetAllSignals(robotID));
         btnSimul.onClick.AddListener(() => signalManager.SetMode(robotID, RobotMode.Simulate));
-        btnStop.onClick.AddListener(() => signalManager.ResetAllSignals());
+        btnStop.onClick.AddListener(() => signalManager.ResetAllSignals(robotID));
         btnStop.onClick.AddListener(() => signalManager.SetMode(robotID, RobotMode.EmergencyStop));
 
         // 슬라이더 이벤트 연결 (수동 모드일 때만 반영됨)

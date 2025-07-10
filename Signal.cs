@@ -2,7 +2,6 @@
 using UnityEngine;
 using System.Collections.Generic;
 
-public enum RobotMode { Idle, Manual, Auto, Simulate, EmergencyStop }
 
 [System.Serializable]
 public class Angle
@@ -29,6 +28,8 @@ public class Angle
     }
 
 }
+
+public enum RobotMode { Idle, Manual, Auto, Simulate, EmergencyStop }
 
 [System.Serializable]
 public class Signal

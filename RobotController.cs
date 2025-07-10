@@ -36,20 +36,17 @@ public class RobotController : MonoBehaviour
     [Header("Target Pos 저장 및 실행")]
     public Animator IKAnimator;
     public RigBuilder IKRigBuilder;
-    private RigLayer Layer_AniIK;
-    private RigLayer Layer_SimulIK;
+    public RigLayer Layer_AniIK;
+    public RigLayer Layer_SimulIK;
     private bool autoMode = true;
     private bool manualMode = false;
 
     void Start()
     {
-        robotID = this.gameObject.name;
         // 로봇 등록
+        robotID = this.gameObject.name;
         signalManager = RobotSignalManager.Instance;
         signalManager.RegisterRobotSignal(robotID, robotModel.articulationChain);
-
-        Layer_AniIK = IKRigBuilder.layers[0];
-        Layer_SimulIK = IKRigBuilder.layers[1];
 
         if (robotModel == null)
             robotModel = FindObjectOfType<RobotModel>();

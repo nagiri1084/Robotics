@@ -5,7 +5,7 @@ public class RobotSignalManager : MonoBehaviour
 {
     public static RobotSignalManager Instance { get; private set; }
 
-    private Dictionary<string, Signal> robotSignalMap = new();
+    private Dictionary<string, Signal> robotSignals = new Dictionary<string, Signal>();
 
 
     private void Awake()
@@ -22,9 +22,9 @@ public class RobotSignalManager : MonoBehaviour
     // 로봇 등록
     public void RegisterRobotSignal(string robotID, ArticulationBody[] joint)
     {
-        if (!robotSignalMap.ContainsKey(robotID))
+        if (!robotSignals.ContainsKey(robotID))
         {
-            robotSignalMap[robotID] = new Signal(robotID, joint);
+            robotSignals[robotID] = new Signal(robotID, joint);
             Debug.Log($"[RobotSignalManager] 로봇 '{robotID}' 등록 완료");
         }
     }
@@ -32,7 +32,7 @@ public class RobotSignalManager : MonoBehaviour
     // 신호 가져오기
     public Signal GetSignal(string robotID)
     {
-        if (robotSignalMap.TryGetValue(robotID, out var signal))
+        if (robotSignals.TryGetValue(robotID, out var signal))
         {
             return signal;
         }
@@ -41,9 +41,9 @@ public class RobotSignalManager : MonoBehaviour
 
     public Signal SetSignal(string robotID, Signal newSignal)
     {
-        if (robotSignalMap.ContainsKey(robotID))
+        if (robotSignals.ContainsKey(robotID))
         {
-            robotSignalMap[robotID] = newSignal;
+            robotSignals[robotID] = newSignal;
             return newSignal;
         }
         return null;
@@ -92,20 +92,16 @@ public class RobotSignalManager : MonoBehaviour
     }
 
     // 전체 신호 업데이트 (예: Update에서 호출)
-    public void UpdateAllModeSignals()
+    public void UpdateAllModeSignals(string robotID)
     {
-        foreach (var kv in robotSignalMap)
-        {
-            kv.Value.UpdateModeFromSignal();
-        }
+        var signal = GetSignal(robotID);
+        signal.UpdateModeFromSignal();
     }
 
     // 모드 전체 초기화
-    public void ResetAllSignals()
+    public void ResetAllSignals(string robotID)
     {
-        foreach (var kv in robotSignalMap)
-        {
-            kv.Value.ResetAllSignals();
-        }
+        var signal = GetSignal(robotID);
+        signal.ResetAllSignals();
     }
 }
