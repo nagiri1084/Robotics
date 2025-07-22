@@ -5,6 +5,7 @@ using Unity.Robotics.Arti.Control;
 using UnityEngine.Animations.Rigging;
 using static UnityEngine.GraphicsBuffer;
 using System.Linq;
+using System;
 
 namespace Unity.Robotics.Robot.Control
 {
@@ -19,25 +20,16 @@ namespace Unity.Robotics.Robot.Control
         [Header("Signal Manager")]
         public SignalManager signalManager;
 
+        [Header("IKRigging Mode Control")]
+        public Animator animator;
+        public RigBuilder rigBuilder;
+
+        [Header("Arti Angle Control")]
+        public RobotModel robotModel;
+
         [Header("Set position Control")]
         public List<float[]> setPosList = new List<float[]>();
         public string[] inputSetPos;
-
-        [Header("IKRigging Mode Control")]
-        public Animator IKAnimator;
-        public RigBuilder IKRigBuilder;
-
-        [Header("Arti Angle Control")]
-        public ArticulationBody[] articulationChain;
-        public float[] targetAngle = null;
-
-        public ControlType control = ControlType.PositionControl;
-        public float stiffness;
-        public float damping;
-        public float forceLimit;
-        public float speed = 5f; // Units: degree/s
-        public float torque = 100f; // Units: Nm or N
-        public float acceleration = 5f;// Units: m/s^2 / degree/s^2
 
         // Start is called before the first frame update
         void Start()
@@ -45,25 +37,25 @@ namespace Unity.Robotics.Robot.Control
             // RobotID Registration
             robotID = this.gameObject.name;
             signalManager = SignalManager.Instance;
-            signalManager.RegisterRobotSignal(robotID, articulationChain);
+            signalManager.RegisterRobotSignal(robotID, robotModel.articulationChain);
 
             // ArticulationBody Setup
-            articulationChain = this.GetComponentsInChildren<ArticulationBody>().Skip(1).ToArray();
-            int defDyanmicVal = 10;
-            targetAngle = new float[articulationChain.Length];
-
-            for (int i = 0; i < articulationChain.Length; i++)
-            {
-                ArticulationBody joint = articulationChain[i];
-                joint.jointFriction = defDyanmicVal;
-                joint.angularDamping = defDyanmicVal;
-                ArticulationDrive currentDrive = joint.xDrive;
-                currentDrive.forceLimit = forceLimit;
-                joint.xDrive = currentDrive;
-
-                targetAngle[i] = articulationChain[i].xDrive.target;
-                Debug.Log($"[RobotControl] {robotID} - Joint {i} Initial Angle: {targetAngle[i]} degrees");
-            }
+            //articulationChain = this.GetComponentsInChildren<ArticulationBody>().Skip(1).ToArray();
+            //int defDyanmicVal = 10;
+            //targetAngle = new float[articulationChain.Length];
+            //
+            //for (int i = 0; i < articulationChain.Length; i++)
+            //{
+            //    ArticulationBody joint = articulationChain[i];
+            //    joint.jointFriction = defDyanmicVal;
+            //    joint.angularDamping = defDyanmicVal;
+            //    ArticulationDrive currentDrive = joint.xDrive;
+            //    currentDrive.forceLimit = forceLimit;
+            //    joint.xDrive = currentDrive;
+            //
+            //    targetAngle[i] = articulationChain[i].xDrive.target;
+            //    Debug.Log($"[RobotControl] {robotID} - Joint {i} Initial Angle: {targetAngle[i]} degrees");
+            //}
 
             // Set Position Control
             if (inputSetPos != null)
@@ -77,22 +69,30 @@ namespace Unity.Robotics.Robot.Control
             switch (signalManager.GetMode(robotID))
             {
                 case RobotMode.Idle:
-                    IKRigBuilder.enabled = false;
-                    IKAnimator.enabled = false;
+                    rigBuilder.layers[0].active = false;
+                    rigBuilder.layers[1].active = false;
+                    rigBuilder.enabled = false;
+                    animator.enabled = false;
                     SetPosition(0);
                     break;
                 case RobotMode.Manual:
-                    IKRigBuilder.enabled = false;
-                    IKAnimator.enabled = false;
-                    UpdateAngle();
+                    rigBuilder.layers[0].active = false;
+                    rigBuilder.layers[1].active = false;
+                    rigBuilder.enabled = false;
+                    animator.enabled = false;
+                    robotModel.UpdateJointAngle();
                     break;
                 case RobotMode.Auto:
-                    IKRigBuilder.enabled = true;
-                    IKAnimator.enabled = true;
+                    rigBuilder.layers[0].active = true;
+                    rigBuilder.layers[1].active = false;
+                    rigBuilder.enabled = true;
+                    animator.enabled = true;
                     break;
                 case RobotMode.Simulate:
-                    IKRigBuilder.enabled = true;
-                    IKAnimator.enabled = true;
+                    rigBuilder.layers[0].active = false;
+                    rigBuilder.layers[1].active = true;
+                    rigBuilder.enabled = true;
+                    animator.enabled = true;
                     break;
                 case RobotMode.EmergencyStop:
                     EmergencyStop();
@@ -126,49 +126,32 @@ namespace Unity.Robotics.Robot.Control
         {
             if (index < 0 || index >= setPosList.Count) return;
 
-            for (int i = 0; i < targetAngle.Length; i++)
+            for (int i = 0; i < robotModel.targetAngle.Length; i++)
             {
-                targetAngle[i] = setPosList[index][i];
+                robotModel.targetAngle[i] = setPosList[index][i];
             }
-            UpdateAngle();
+            robotModel.UpdateJointAngle();
         }
 
         public void EmergencyStop()
         {
             if (signalManager.GetMode(robotID) != RobotMode.Auto)
             {
-                for (int i = 0; i < targetAngle.Length; i++)
+                for (int i = 0; i < robotModel.targetAngle.Length; i++)
                 {
-                    float currentAngle = articulationChain[i].jointPosition[0] * Mathf.Rad2Deg;
-                    targetAngle[i] = currentAngle;
+                    float currentAngle = robotModel.articulationChain[i].jointPosition[0] * Mathf.Rad2Deg;
+                    robotModel.targetAngle[i] = currentAngle;
                 }
             }
             if (signalManager.GetMode(robotID) != RobotMode.Manual)
             {
-                foreach (var layer in IKRigBuilder.layers)
+                foreach (var layer in rigBuilder.layers)
                 {
                     layer.active = false;
                 }
             }
         }
 
-        private void UpdateAngle()
-        {
-            for (int i = 0; i < targetAngle.Length; i++) {
-                float current = articulationChain[i].xDrive.target;
-                float target = Mathf.RoundToInt(targetAngle[i]);
-                float diff = Mathf.Abs(current - target);
-
-                if(diff > 1f)
-                {
-                    // Update the target angle for the articulation body
-                    ArticulationBody joint = articulationChain[i];
-                    ArticulationDrive drive = joint.xDrive;
-                    drive.target = target;
-                    joint.xDrive = drive;
-                }
-            }
-        }
 
         private List<float[]> StringTofloatList(string[] input)
         {

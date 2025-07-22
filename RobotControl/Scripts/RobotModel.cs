@@ -50,38 +50,49 @@ public class RobotModel : MonoBehaviour
         targetAngle = new float[articulationChain.Length];
 
         for (int i = 0; i < articulationChain.Length; i++)
-        {
+        { 
             ArticulationBody joint = articulationChain[i];
             joint.jointFriction = defDyanmicVal;
             joint.angularDamping = defDyanmicVal;
-            ArticulationDrive currentDrive = joint.xDrive;
-            currentDrive.forceLimit = forceLimit;
-            joint.xDrive = currentDrive;
+            ArticulationDrive drive = joint.xDrive;
+            drive.stiffness = stiffness;
+            drive.damping = damping;
+            drive.forceLimit = forceLimit;
+            joint.xDrive = drive;
             targetAngle[i] = articulationChain[i].xDrive.target;
 
             jointStates.Add(new JointState(
                 joint.name,
-                currentDrive.target,
-                currentDrive.lowerLimit,
-                currentDrive.upperLimit
+                drive.target,
+                drive.lowerLimit,
+                drive.upperLimit
             ));
         }
     }
 
-    public void UpdateAngle()
+    public JointState GetJointState(string name)
     {
+        return jointStates.Find(j => j.jointName == name);
+    }
+
+    public void UpdateJointAngle()
+    {
+        //targetAngle -> joint,xDrive.target -> JointState.currentAngle 순으로 변경
+
         for (int i = 0; i < targetAngle.Length; i++)
         {
-            float current = articulationChain[i].xDrive.target;
+            var joint = articulationChain[i];
+
+            var drive = joint.xDrive;
+            targetAngle[i] = Mathf.Clamp(targetAngle[i], drive.lowerLimit, drive.upperLimit);
+            float current = drive.target;
             float target = Mathf.RoundToInt(targetAngle[i]);
             float diff = Mathf.Abs(current - target);
 
             if (diff > 1f)
             {
-                // Update the target angle for the articulation body
-                jointStates[i].SetAngle(target);
-                ArticulationBody joint = articulationChain[i];
-                ArticulationDrive drive = joint.xDrive;
+                var jointState = GetJointState(joint.name);
+                jointState.SetAngle(target);
                 drive.target = target;
                 joint.xDrive = drive;
             }
