@@ -50,15 +50,6 @@ public class RobotSignalManager : MonoBehaviour
     }
 
     // 각도 설정
-    public void SetTargetAngles(string robotID, float[] newAngles)
-    {
-        var signal = GetSignal(robotID);
-        if (signal != null)
-        {
-            signal.SetTargetAngles(newAngles);
-        }
-    }
-
     public float[] GetTargetAngles(string robotID)
     {
         var signal = GetSignal(robotID);
@@ -72,6 +63,15 @@ public class RobotSignalManager : MonoBehaviour
             angles = null;
         }
         return angles;
+    }
+
+    public void SetTargetAngles(string robotID, float[] newAngles)
+    {
+        var signal = GetSignal(robotID);
+        if (signal != null)
+        {
+            signal.SetTargetAngles(newAngles);
+        }
     }
 
     // 현재 모드 가져오기
