@@ -1,4 +1,4 @@
-<mxfile host="app.diagrams.net" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36 Edg/138.0.0.0" version="28.0.6">
+<mxfile host="app.diagrams.net" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36 Edg/138.0.0.0" version="28.0.6" pages="2">
   <diagram name="페이지-1" id="b-Sr8DYkZ58U1RPCaujW">
     <mxGraphModel dx="882" dy="958" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
@@ -55,6 +55,43 @@
         </mxCell>
         <mxCell id="oma_JvwI1O7zDxYkq9V2-43" value="Setting properties&lt;br&gt;Calculate length between joints" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="1">
           <mxGeometry x="639" y="296.5" width="120" height="55" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="Gqy3SISZkrOnkZRUvP7X" name="페이지-2">
+    <mxGraphModel dx="882" dy="958" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="zHHoZh0q2qFfZVTL7mHW-1" value="ArticulationBody" style="swimlane;startSize=20;horizontal=1;containerType=tree;" vertex="1" parent="1">
+          <mxGeometry x="200" y="370" width="220" height="350" as="geometry" />
+        </mxCell>
+        <mxCell id="zHHoZh0q2qFfZVTL7mHW-17" value="&lt;b&gt;UpdateDirection(index)&lt;br&gt;&lt;/b&gt;Send &quot;vertical&quot; Key value to JointControl" style="whiteSpace=wrap;html=1;" vertex="1" parent="zHHoZh0q2qFfZVTL7mHW-1">
+          <mxGeometry x="40" y="250" width="140" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="zHHoZh0q2qFfZVTL7mHW-18" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" edge="1" parent="zHHoZh0q2qFfZVTL7mHW-1" source="zHHoZh0q2qFfZVTL7mHW-23" target="zHHoZh0q2qFfZVTL7mHW-17">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="185" y="185" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="zHHoZh0q2qFfZVTL7mHW-23" value="&lt;span style=&quot;font-weight: 700; text-wrap-mode: nowrap;&quot;&gt;Update()&lt;br&gt;&lt;/span&gt;&lt;span style=&quot;text-wrap-mode: nowrap;&quot;&gt;Check selectedJointIndex&lt;/span&gt;&lt;br style=&quot;text-wrap-mode: nowrap;&quot;&gt;&lt;span style=&quot;text-wrap-mode: nowrap;&quot;&gt;UpdateDirection(Index)&lt;/span&gt;" style="whiteSpace=wrap;html=1;" vertex="1" parent="zHHoZh0q2qFfZVTL7mHW-1">
+          <mxGeometry x="40" y="140" width="140" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="zHHoZh0q2qFfZVTL7mHW-24" value="&lt;span style=&quot;font-weight: 700; text-wrap-mode: nowrap;&quot;&gt;Start()&lt;br&gt;&lt;/span&gt;&lt;span style=&quot;text-wrap-mode: nowrap;&quot;&gt;Initialized properties&lt;br&gt;&lt;/span&gt;Create &amp;lt;JointControl&amp;gt; each of Joint and&lt;br style=&quot;text-wrap-mode: nowrap;&quot;&gt;&lt;span style=&quot;text-wrap-mode: nowrap;&quot;&gt;setting&amp;nbsp;&lt;/span&gt;&lt;span style=&quot;text-wrap-mode: nowrap;&quot;&gt;Joint property&lt;/span&gt;" style="whiteSpace=wrap;html=1;" vertex="1" parent="zHHoZh0q2qFfZVTL7mHW-1">
+          <mxGeometry x="40" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="zHHoZh0q2qFfZVTL7mHW-27" value="JointControl" style="swimlane;" vertex="1" parent="1">
+          <mxGeometry x="200" y="770" width="220" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="zHHoZh0q2qFfZVTL7mHW-28" value="&lt;span style=&quot;font-weight: 700; text-wrap-mode: nowrap;&quot;&gt;FixedUpdate()&lt;br&gt;&lt;/span&gt;&lt;span style=&quot;text-wrap-mode: nowrap;&quot;&gt;Update Joint&#39;s property&lt;br&gt;Control Joint target move direction&lt;/span&gt;" style="whiteSpace=wrap;html=1;" vertex="1" parent="zHHoZh0q2qFfZVTL7mHW-27">
+          <mxGeometry x="20" y="110" width="180" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="zHHoZh0q2qFfZVTL7mHW-29" value="&lt;span style=&quot;font-weight: 700; text-wrap-mode: nowrap;&quot;&gt;Start()&lt;br&gt;&lt;/span&gt;&lt;span style=&quot;text-wrap-mode: nowrap;&quot;&gt;setting&amp;nbsp;&lt;/span&gt;&lt;span style=&quot;text-wrap-mode: nowrap;&quot;&gt;Joint property&lt;/span&gt;" style="whiteSpace=wrap;html=1;" vertex="1" parent="zHHoZh0q2qFfZVTL7mHW-27">
+          <mxGeometry x="40" y="40" width="140" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="zHHoZh0q2qFfZVTL7mHW-31" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=8 8;" edge="1" parent="1" source="zHHoZh0q2qFfZVTL7mHW-17" target="zHHoZh0q2qFfZVTL7mHW-27">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
