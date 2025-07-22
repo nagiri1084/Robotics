@@ -64,7 +64,7 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="zHHoZh0q2qFfZVTL7mHW-1" value="ArticulationBody" style="swimlane;startSize=20;horizontal=1;containerType=tree;" vertex="1" parent="1">
+        <mxCell id="zHHoZh0q2qFfZVTL7mHW-1" value="ArtiControl" style="swimlane;startSize=20;horizontal=1;containerType=tree;" vertex="1" parent="1">
           <mxGeometry x="200" y="370" width="220" height="350" as="geometry" />
         </mxCell>
         <mxCell id="zHHoZh0q2qFfZVTL7mHW-17" value="&lt;b&gt;UpdateDirection(index)&lt;br&gt;&lt;/b&gt;Send &quot;vertical&quot; Key value to JointControl" style="whiteSpace=wrap;html=1;" vertex="1" parent="zHHoZh0q2qFfZVTL7mHW-1">
@@ -82,7 +82,7 @@
           <mxGeometry x="40" y="40" width="140" height="80" as="geometry" />
         </mxCell>
         <mxCell id="zHHoZh0q2qFfZVTL7mHW-27" value="JointControl" style="swimlane;" vertex="1" parent="1">
-          <mxGeometry x="200" y="770" width="220" height="190" as="geometry" />
+          <mxGeometry x="510" y="395" width="220" height="190" as="geometry" />
         </mxCell>
         <mxCell id="zHHoZh0q2qFfZVTL7mHW-28" value="&lt;span style=&quot;font-weight: 700; text-wrap-mode: nowrap;&quot;&gt;FixedUpdate()&lt;br&gt;&lt;/span&gt;&lt;span style=&quot;text-wrap-mode: nowrap;&quot;&gt;Update Joint&#39;s property&lt;br&gt;Control Joint target move direction&lt;/span&gt;" style="whiteSpace=wrap;html=1;" vertex="1" parent="zHHoZh0q2qFfZVTL7mHW-27">
           <mxGeometry x="20" y="110" width="180" height="65" as="geometry" />
@@ -92,6 +92,9 @@
         </mxCell>
         <mxCell id="zHHoZh0q2qFfZVTL7mHW-31" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=8 8;" edge="1" parent="1" source="zHHoZh0q2qFfZVTL7mHW-17" target="zHHoZh0q2qFfZVTL7mHW-27">
           <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="zHHoZh0q2qFfZVTL7mHW-32" value="&lt;span style=&quot;font-weight: 700; text-wrap-mode: nowrap;&quot;&gt;ArticulationBody&lt;/span&gt;" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fillColor=#f5f5f5;fontColor=#333333;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="370" y="320" width="150" height="30" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
