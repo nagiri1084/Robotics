@@ -1,4 +1,4 @@
-<mxfile host="app.diagrams.net" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36 Edg/138.0.0.0" version="28.0.6" pages="2">
+<mxfile host="app.diagrams.net" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36 Edg/138.0.0.0" version="28.0.6" pages="3">
   <diagram name="페이지-1" id="b-Sr8DYkZ58U1RPCaujW">
     <mxGraphModel dx="882" dy="958" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
@@ -95,6 +95,77 @@
         </mxCell>
         <mxCell id="zHHoZh0q2qFfZVTL7mHW-32" value="&lt;span style=&quot;font-weight: 700; text-wrap-mode: nowrap;&quot;&gt;ArticulationBody&lt;/span&gt;" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fillColor=#f5f5f5;fontColor=#333333;strokeColor=#666666;" vertex="1" parent="1">
           <mxGeometry x="370" y="320" width="150" height="30" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="YMAkJyV0ibaYV5D_pR7x" name="페이지-3">
+    <mxGraphModel dx="882" dy="958" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="DVaY7GfzTycRoj89w2j3-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="DVaY7GfzTycRoj89w2j3-3" target="DVaY7GfzTycRoj89w2j3-7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="DVaY7GfzTycRoj89w2j3-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="DVaY7GfzTycRoj89w2j3-3" target="DVaY7GfzTycRoj89w2j3-14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="DVaY7GfzTycRoj89w2j3-3" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;SignalManager&lt;/b&gt;&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="70" y="120" width="140" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="DVaY7GfzTycRoj89w2j3-4" value="Signal" style="html=1;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="230" y="50" width="110" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="DVaY7GfzTycRoj89w2j3-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;dashed=1;dashPattern=8 8;fillColor=#dae8fc;strokeColor=#6c8ebf;" edge="1" parent="1" source="DVaY7GfzTycRoj89w2j3-6" target="DVaY7GfzTycRoj89w2j3-16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="DVaY7GfzTycRoj89w2j3-6" value="RobotModel" style="shape=module;align=left;spacingLeft=20;align=center;verticalAlign=top;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="366" y="390" width="100" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="DVaY7GfzTycRoj89w2j3-7" value="RobotControl" style="html=1;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="190" y="330" width="110" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="DVaY7GfzTycRoj89w2j3-8" value="Robot&lt;div&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;Mode, Angle, ...&lt;br&gt;&lt;/div&gt;" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="70" y="140" width="140" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="DVaY7GfzTycRoj89w2j3-9" value="Robot&lt;div&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;Mode, Angle, ...&lt;br&gt;&lt;/div&gt;" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="70" y="180" width="140" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="DVaY7GfzTycRoj89w2j3-10" value="" style="endArrow=classic;startArrow=classic;html=1;rounded=0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="DVaY7GfzTycRoj89w2j3-3" target="DVaY7GfzTycRoj89w2j3-4">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="340" y="420" as="sourcePoint" />
+            <mxPoint x="390" y="370" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="140" y="75" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DVaY7GfzTycRoj89w2j3-11" value="&lt;ul&gt;&lt;li data-start=&quot;63&quot; data-end=&quot;107&quot;&gt;&lt;p data-start=&quot;65&quot; data-end=&quot;107&quot;&gt;&lt;strong data-start=&quot;65&quot; data-end=&quot;77&quot;&gt;&lt;code data-start=&quot;67&quot; data-end=&quot;75&quot;&gt;Signal&lt;/code&gt;&lt;/strong&gt;: 각 로봇에 대한 신호 및 각도 상태를 저장 (모델)&lt;/p&gt;&lt;/li&gt;&lt;li data-start=&quot;63&quot; data-end=&quot;107&quot;&gt;&lt;p data-start=&quot;65&quot; data-end=&quot;107&quot;&gt;&lt;strong style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot; data-start=&quot;110&quot; data-end=&quot;129&quot;&gt;&lt;code data-start=&quot;112&quot; data-end=&quot;127&quot;&gt;SignalManager&lt;/code&gt;&lt;/strong&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;: 중앙에서 여러 로봇의 &lt;/span&gt;&lt;code style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot; data-start=&quot;143&quot; data-end=&quot;151&quot;&gt;Signal&lt;/code&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;을 관리하며 이벤트 발생 (컨트롤러/매니저)&lt;/span&gt;&lt;/p&gt;&lt;/li&gt;&lt;li data-start=&quot;176&quot; data-end=&quot;251&quot;&gt;&lt;p data-start=&quot;178&quot; data-end=&quot;251&quot;&gt;&lt;strong data-start=&quot;178&quot; data-end=&quot;196&quot;&gt;&lt;code data-start=&quot;180&quot; data-end=&quot;194&quot;&gt;RobotControl&lt;/code&gt;&lt;/strong&gt;: 로봇 동작을 직접 제어하며, &lt;code data-start=&quot;214&quot; data-end=&quot;229&quot;&gt;SignalManager&lt;/code&gt;의 이벤트를 구독하여 반응 (뷰/제어자)&lt;/p&gt;&lt;/li&gt;&lt;li data-start=&quot;176&quot; data-end=&quot;251&quot;&gt;&lt;p data-start=&quot;178&quot; data-end=&quot;251&quot;&gt;&lt;strong style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot; data-start=&quot;178&quot; data-end=&quot;196&quot;&gt;&lt;code data-start=&quot;180&quot; data-end=&quot;194&quot;&gt;RobotModel&lt;/code&gt;&lt;/strong&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;: Joint&lt;/span&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&amp;nbsp;구조, 동작 상태 등 물리적/기능적 구성 정보를 저장하고 제어하는&amp;nbsp;&lt;/span&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;로봇의 내부 모델 클래스&lt;/span&gt;&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;" style="text;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="400" y="50" width="370" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="DVaY7GfzTycRoj89w2j3-12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0;entryDx=0;entryDy=15;entryPerimeter=0;" edge="1" parent="1" source="DVaY7GfzTycRoj89w2j3-7" target="DVaY7GfzTycRoj89w2j3-6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="DVaY7GfzTycRoj89w2j3-13" value="RobotModel" style="shape=module;align=left;spacingLeft=20;align=center;verticalAlign=top;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="366" y="500" width="100" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="DVaY7GfzTycRoj89w2j3-14" value="RobotControl" style="html=1;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="190" y="440" width="110" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="DVaY7GfzTycRoj89w2j3-15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0;entryDx=0;entryDy=15;entryPerimeter=0;" edge="1" parent="1" source="DVaY7GfzTycRoj89w2j3-14" target="DVaY7GfzTycRoj89w2j3-13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="DVaY7GfzTycRoj89w2j3-16" value="" style="image;aspect=fixed;html=1;points=[];align=center;fontSize=12;image=img/lib/azure2/other/Defender_Industrial_Robot.svg;" vertex="1" parent="1">
+          <mxGeometry x="349" y="240" width="51.09" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="DVaY7GfzTycRoj89w2j3-17" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=-0.007;entryY=0.466;entryDx=0;entryDy=0;entryPerimeter=0;dashed=1;dashPattern=8 8;fillColor=#dae8fc;strokeColor=#6c8ebf;" edge="1" parent="1" source="DVaY7GfzTycRoj89w2j3-7" target="DVaY7GfzTycRoj89w2j3-16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="DVaY7GfzTycRoj89w2j3-18" value="IK rig 제어" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#0000FF;" vertex="1" parent="1">
+          <mxGeometry x="220" y="259" width="70" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="DVaY7GfzTycRoj89w2j3-19" value="Arti_Joint_Target 값 제어" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#0000FF;" vertex="1" parent="1">
+          <mxGeometry x="420" y="340" width="80" height="30" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
