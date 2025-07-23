@@ -9,10 +9,11 @@ using System;
 
 namespace Unity.Robotics.Robot.Control
 {
+    [DefaultExecutionOrder(-98)]
     public class RobotControl : MonoBehaviour
     {
-        public enum CurrentMode { Idle, Manual, Auto, Simulate, EmergencyStop };
-        public CurrentMode currentMode = CurrentMode.Auto;
+        //public enum CurrentMode { Idle, Manual, Auto, Simulate, EmergencyStop };
+        //public CurrentMode currentMode = CurrentMode.Auto;
 
         [Header("Initial ID")]
         public string robotID = "Robot_01";
@@ -25,48 +26,43 @@ namespace Unity.Robotics.Robot.Control
         public RigBuilder rigBuilder;
 
         [Header("Arti Angle Control")]
-        public RobotModel robotModel;
+        public RobotModel robotModel; 
 
         [Header("Set position Control")]
         public List<float[]> setPosList = new List<float[]>();
         public string[] inputSetPos;
 
-        // Start is called before the first frame update
-        void Start()
+        private void Awake()
         {
-            // RobotID Registration
             robotID = this.gameObject.name;
             signalManager = SignalManager.Instance;
-            signalManager.RegisterRobotSignal(robotID, robotModel.articulationChain);
-
-            // ArticulationBody Setup
-            //articulationChain = this.GetComponentsInChildren<ArticulationBody>().Skip(1).ToArray();
-            //int defDyanmicVal = 10;
-            //targetAngle = new float[articulationChain.Length];
-            //
-            //for (int i = 0; i < articulationChain.Length; i++)
-            //{
-            //    ArticulationBody joint = articulationChain[i];
-            //    joint.jointFriction = defDyanmicVal;
-            //    joint.angularDamping = defDyanmicVal;
-            //    ArticulationDrive currentDrive = joint.xDrive;
-            //    currentDrive.forceLimit = forceLimit;
-            //    joint.xDrive = currentDrive;
-            //
-            //    targetAngle[i] = articulationChain[i].xDrive.target;
-            //    Debug.Log($"[RobotControl] {robotID} - Joint {i} Initial Angle: {targetAngle[i]} degrees");
-            //}
-
-            // Set Position Control
-            if (inputSetPos != null)
-                setPosList = StringTofloatList(inputSetPos);
+            SignalManager.Instance.RegisterRobotSignal(robotID, robotModel.articulationChain);
         }
 
-        // Update is called once per frame
-        void Update()
+        private void OnEnable()
         {
+            if (SignalManager.Instance != null)
+            {
+                SignalManager.Instance.OnModeChanged += HandleModeChange;
+                SignalManager.Instance.OnTargetAnglesChanged += HandleTargetAnglesChange;
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (SignalManager.Instance != null)
+            {
+                SignalManager.Instance.OnModeChanged -= HandleModeChange;
+                SignalManager.Instance.OnTargetAnglesChanged -= HandleTargetAnglesChange;
+            }
+        }
+
+        private void HandleModeChange(string id, RobotMode mode)
+        {
+            if (id != robotID) return;
+
             // Unity In <- SignalManager
-            switch (signalManager.GetMode(robotID))
+            switch (mode)
             {
                 case RobotMode.Idle:
                     rigBuilder.layers[0].active = false;
@@ -80,7 +76,8 @@ namespace Unity.Robotics.Robot.Control
                     rigBuilder.layers[1].active = false;
                     rigBuilder.enabled = false;
                     animator.enabled = false;
-                    robotModel.UpdateJointAngle();
+                    //robotModel.UpdateJointAngle();
+                    //signalManager.SetTargetAngles(robotID, robotModel.targetAngle);
                     break;
                 case RobotMode.Auto:
                     rigBuilder.layers[0].active = true;
@@ -101,27 +98,28 @@ namespace Unity.Robotics.Robot.Control
                     break;
             }
 
-            // Unity to -> SignalManager
-            switch (currentMode)
-            {
-                case CurrentMode.Idle:
-                    signalManager.SetMode(robotID, RobotMode.Idle);
-                    break;
-                case CurrentMode.Manual:
-                    signalManager.SetMode(robotID, RobotMode.Manual);
-                    break;
-                case CurrentMode.Auto:
-                    signalManager.SetMode(robotID, RobotMode.Auto);
-                    break;
-                case CurrentMode.Simulate:
-                    signalManager.SetMode(robotID, RobotMode.Simulate);
-                    break;
-                case CurrentMode.EmergencyStop:
-                    signalManager.SetMode(robotID, RobotMode.EmergencyStop);
-                    break;
-
-            }
+            Debug.Log($"[{robotID}] Mode changed to {mode}");
+            // 필요한 경우: 자동 동작 시작 등
         }
+
+        private void HandleTargetAnglesChange(string id, float[] angles)
+        {
+            if (id != robotID) return;
+
+            robotModel.targetAngle = angles;
+            robotModel.UpdateJointAngle();
+            Debug.Log($"[{robotID}] Target angles updated: {string.Join(", ", angles)}");
+        }
+
+        // Start is called before the first frame update
+        void Start()
+        {
+
+            // Set Position Control
+            if (inputSetPos != null)
+                setPosList = StringTofloatList(inputSetPos);
+        }
+
         public void SetPosition(int index)
         {
             if (index < 0 || index >= setPosList.Count) return;

@@ -16,7 +16,6 @@ namespace Unity.Robotics.Arti.Control
         public string selectedJoint;
         [HideInInspector]
         public int selectedIndex;
-        public float[] currentAngle = null;
 
         public ControlType control = ControlType.PositionControl;
         public float stiffness;
