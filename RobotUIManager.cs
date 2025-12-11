@@ -6,7 +6,7 @@ using System.Reflection;
 
 public class RobotUIManager : MonoBehaviour
 {
-    [Header("UI 연결")]
+    [Header("UI ")]
     public TMP_Text txtStatus;
     public string robotID = "Robot_01";
 
@@ -21,6 +21,9 @@ public class RobotUIManager : MonoBehaviour
 
     public bool isSliderChanged = false;
 
+    [Header("Mode routing")]
+    [SerializeField] private ModeSignalBus modeSignalBus;
+
     private RobotSignalManager signalManager;
     public RobotController robotController;
     public RobotModel robotModel;
@@ -30,26 +33,30 @@ public class RobotUIManager : MonoBehaviour
         robotID = robotController.gameObject.name;
         signalManager = RobotSignalManager.Instance;
 
-        // 버튼 이벤트 연결
-        btnHome.onClick.AddListener(() => signalManager.ResetAllSignals(robotID));
-        btnHome.onClick.AddListener(() => signalManager.SetMode(robotID, RobotMode.Idle));
-        btnAuto.onClick.AddListener(() => signalManager.ResetAllSignals(robotID));
-        btnAuto.onClick.AddListener(() => signalManager.SetMode(robotID, RobotMode.Auto));
-        btnManual.onClick.AddListener(() => signalManager.ResetAllSignals(robotID));
-        btnManual.onClick.AddListener(() => signalManager.SetMode(robotID, RobotMode.Manual));
-        btnSimul.onClick.AddListener(() => signalManager.ResetAllSignals(robotID));
-        btnSimul.onClick.AddListener(() => signalManager.SetMode(robotID, RobotMode.Simulate));
-        btnStop.onClick.AddListener(() => signalManager.ResetAllSignals(robotID));
-        btnStop.onClick.AddListener(() => signalManager.SetMode(robotID, RobotMode.EmergencyStop));
+        if (modeSignalBus == null)
+        {
+            modeSignalBus = GetComponent<ModeSignalBus>();
+        }
+        if (modeSignalBus != null)
+        {
+            modeSignalBus.Initialize(robotID, signalManager);
+        }
 
-        // 슬라이더 이벤트 연결 (수동 모드일 때만 반영됨)
+        // 튼 遣트
+        btnHome.onClick.AddListener(() => RequestMode(RobotMode.Idle, nameof(btnHome)));
+        btnAuto.onClick.AddListener(() => RequestMode(RobotMode.Auto, nameof(btnAuto)));
+        btnManual.onClick.AddListener(() => RequestMode(RobotMode.Manual, nameof(btnManual)));
+        btnSimul.onClick.AddListener(() => RequestMode(RobotMode.Simulate, nameof(btnSimul)));
+        btnStop.onClick.AddListener(() => RequestMode(RobotMode.EmergencyStop, nameof(btnStop)));
+
+        // 甄 遣트  (   駙)
         for (int i = 0; i < jointSliders.Length; i++)
         {
             int index = i;
             jointSliders[i].onValueChanged.AddListener((val) => OnSliderChanged(index, val));
         }
 
-        // 입력 필드 이벤트 연결
+        // 韜 茄 遣트
         //for (int i = 0; i < degreeFields.Length; i++)
         //{
         //    int index = i;
@@ -79,15 +86,28 @@ public class RobotUIManager : MonoBehaviour
             var joint = robotModel.articulationChain[i];
             float angle = joint.xDrive.target;
 
-            // 슬라이더 값 갱신
+            // 甄
             float normalized = Mathf.InverseLerp(joint.xDrive.lowerLimit, joint.xDrive.upperLimit, angle);
             jointSliders[i].SetValueWithoutNotify(normalized);
 
             /*
-            // 텍스트 갱신
+            // 灣트
             degreeFields[i].SetTextWithoutNotify(angle.ToString("F1"));
             degreeFields[i].SetTextWithoutNotify(signalManager.GetSignal(robotID).jointTargetAngles[i].GetAngle().ToString("F1"));
             */
+        }
+    }
+
+    private void RequestMode(RobotMode mode, string sourceName)
+    {
+        if (modeSignalBus != null)
+        {
+            modeSignalBus.RequestMode(mode, sourceName);
+        }
+        else if (signalManager != null)
+        {
+            signalManager.ResetAllSignals(robotID);
+            signalManager.SetMode(robotID, mode);
         }
     }
 
@@ -98,7 +118,7 @@ public class RobotUIManager : MonoBehaviour
 
         var joint = robotModel.articulationChain[index];
         float angle = Mathf.Lerp(joint.xDrive.lowerLimit, joint.xDrive.upperLimit, value);
-        robotController.SetJointTarget(index, angle); // RobotController에 전달
+        robotController.SetJointTarget(index, angle); // RobotController
     }
 
     private void OnDegreeInput(int index, string input)
@@ -108,9 +128,9 @@ public class RobotUIManager : MonoBehaviour
 
         if (float.TryParse(input, out float value))
         {
-            var realjoint = signalManager.GetSignal(robotID).jointTargetAngles[index]; // real 로봇 joint
-            realjoint.SetAngle(value); 
-            robotController.SetJointTarget(index, value);// unity 로봇 joint
+            var realjoint = signalManager.GetSignal(robotID).jointTargetAngles[index]; // real 觀 joint
+            realjoint.SetAngle(value);
+            robotController.SetJointTarget(index, value);// unity 觀 joint
         }
     }
 }
