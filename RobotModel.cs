@@ -1,91 +1,131 @@
-//로봇 부품 및 조인트 상태 관리 스크립트
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using UnityEngine.Animations.Rigging;
 
 [System.Serializable]
 public class JointState
 {
-    public string jointName;
-    public float currentAngle;
-    public float lowerLimit;
-    public float upperLimit;
+    [SerializeField] private string jointName;
+    [SerializeField] private float currentAngle;
+    [SerializeField] private float lowerLimit;
+    [SerializeField] private float upperLimit;
 
-    public JointState(string name, float current, float lower, float upper)
+    public string JointName => jointName;
+    public float CurrentAngle => currentAngle;
+    public float LowerLimit => lowerLimit;
+    public float UpperLimit => upperLimit;
+
+    public JointState(string name, ArticulationDrive drive)
     {
         jointName = name;
-        currentAngle = current;
-        lowerLimit = lower;
-        upperLimit = upper;
+        currentAngle = drive.target;
+        lowerLimit = drive.lowerLimit;
+        upperLimit = drive.upperLimit;
     }
+
+    public float ClampAngle(float angle) => Mathf.Clamp(angle, lowerLimit, upperLimit);
 
     public void SetAngle(float angle)
     {
-        currentAngle = Mathf.Clamp(angle, lowerLimit, upperLimit);
+        currentAngle = ClampAngle(angle);
     }
 }
 
+public class RobotJoint
+{
+    public ArticulationBody Body { get; }
+    public JointState State { get; }
+    public string Name => State.JointName;
 
-    public class RobotModel : MonoBehaviour
+    public RobotJoint(ArticulationBody body)
+    {
+        Body = body;
+        State = new JointState(body.name, body.xDrive);
+    }
+
+    public void ApplyAngle(float angle)
+    {
+        var drive = Body.xDrive;
+        var clamped = State.ClampAngle(angle);
+        drive.target = clamped;
+        Body.xDrive = drive;
+        State.SetAngle(clamped);
+    }
+
+    public void SyncFromPhysics()
+    {
+        var angleDeg = Body.jointPosition[0] * Mathf.Rad2Deg;
+        ApplyAngle(angleDeg);
+    }
+}
+
+public class RobotModel : MonoBehaviour
 {
     [Header("로봇 조인트 목록")]
-    public ArticulationBody[] articulationChain;
-    public List<JointState> jointStates = new List<JointState>();
+    [SerializeField] private ArticulationBody[] articulationChain;
+
+    private readonly Dictionary<string, RobotJoint> jointsByName = new Dictionary<string, RobotJoint>();
+    private readonly List<RobotJoint> jointsInOrder = new List<RobotJoint>();
+
+    public IReadOnlyList<ArticulationBody> ArticulationChain => articulationChain;
+    public IReadOnlyList<RobotJoint> Joints => jointsInOrder;
+    public IReadOnlyDictionary<string, RobotJoint> JointsByName => jointsByName;
 
     void Awake()
     {
-        InitializeJointStates();
+        BuildJointCache();
     }
 
-    // 로봇 조인트 정보 초기화
-    public void InitializeJointStates()
+    public void BuildJointCache()
     {
-        jointStates.Clear();
-        articulationChain = GetComponentsInChildren<ArticulationBody>();
-        articulationChain = articulationChain.Where(j => j.name != "base_link").ToArray();
+        jointsByName.Clear();
+        jointsInOrder.Clear();
 
-        foreach (var joint in articulationChain)
+        var bodies = articulationChain != null && articulationChain.Length > 0
+            ? articulationChain
+            : GetComponentsInChildren<ArticulationBody>();
+
+        foreach (var body in bodies)
         {
-            var drive = joint.xDrive;
-            jointStates.Add(new JointState(
-                joint.name,
-                drive.target,
-                drive.lowerLimit,
-                drive.upperLimit
-            ));
+            if (body.name == "base_link" || jointsByName.ContainsKey(body.name)) continue;
+            var joint = new RobotJoint(body);
+            jointsByName[body.name] = joint;
+            jointsInOrder.Add(joint);
         }
     }
 
-    // 특정 joint 상태 반환
-    public JointState GetJointState(string name)
+    public bool TryGetJoint(string name, out RobotJoint joint) => jointsByName.TryGetValue(name, out joint);
+
+    public bool TryUpdateJointAngle(string jointName, float newAngle)
     {
-        return jointStates.Find(j => j.jointName == name);
+        if (!TryGetJoint(jointName, out var joint)) return false;
+        joint.ApplyAngle(newAngle);
+        return true;
     }
 
-    public void UpdateJointAngle(string jointName, float newAngle)
+    public bool TryUpdateJointAngle(int index, float newAngle)
     {
-        var joint = articulationChain.FirstOrDefault(j => j.name == jointName);
-        if (joint == null) return;
+        if (index < 0 || index >= jointsInOrder.Count) return false;
+        jointsInOrder[index].ApplyAngle(newAngle);
+        return true;
+    }
 
-        var drive = joint.xDrive;
-        newAngle = Mathf.Clamp(newAngle, drive.lowerLimit, drive.upperLimit);
-        drive.target = newAngle;
-        joint.xDrive = drive;
-
-        var jointState = GetJointState(jointName);
-        if (jointState != null)
+    public void SyncAllFromPhysics()
+    {
+        foreach (var joint in jointsInOrder)
         {
-            jointState.currentAngle = newAngle;
+            joint.SyncFromPhysics();
         }
     }
+
+    public IReadOnlyList<JointState> GetAllJointStates() => jointsInOrder.Select(j => j.State).ToList();
 
     public float[] GetAllJointAngles()
     {
-        float[] angles = new float[jointStates.Count];
-        for (int i = 0; i < jointStates.Count; i++)
+        var angles = new float[jointsInOrder.Count];
+        for (int i = 0; i < jointsInOrder.Count; i++)
         {
-            angles[i] = jointStates[i].currentAngle;
+            angles[i] = jointsInOrder[i].State.CurrentAngle;
         }
         return angles;
     }

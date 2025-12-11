@@ -1,107 +1,92 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class RobotSignalManager : MonoBehaviour
 {
     public static RobotSignalManager Instance { get; private set; }
 
-    private Dictionary<string, Signal> robotSignals = new Dictionary<string, Signal>();
-
+    private readonly Dictionary<string, Signal> robotSignals = new Dictionary<string, Signal>();
+    public IReadOnlyDictionary<string, Signal> RobotSignals => robotSignals;
 
     private void Awake()
     {
         if (Instance != null && Instance != this)
         {
-            Destroy(this.gameObject);
+            Destroy(gameObject);
             return;
         }
         Instance = this;
-        DontDestroyOnLoad(this.gameObject);
+        DontDestroyOnLoad(gameObject);
     }
 
-    // 로봇 등록
-    public void RegisterRobotSignal(string robotID, ArticulationBody[] joint)
+    public bool RegisterRobotSignal(string robotID, IEnumerable<ArticulationBody> joints)
     {
-        if (!robotSignals.ContainsKey(robotID))
+        if (string.IsNullOrWhiteSpace(robotID) || joints == null)
         {
-            robotSignals[robotID] = new Signal(robotID, joint);
-            Debug.Log($"[RobotSignalManager] 로봇 '{robotID}' 등록 완료");
+            Debug.LogWarning("[RobotSignalManager] 잘못된 로봇 등록 요청");
+            return false;
         }
+        if (robotSignals.ContainsKey(robotID)) return false;
+
+        robotSignals[robotID] = new Signal(robotID, joints.ToArray());
+        Debug.Log($"[RobotSignalManager] 로봇 '{robotID}' 등록 완료");
+        return true;
     }
 
-    // 신호 가져오기
-    public Signal GetSignal(string robotID)
+    public bool TryGetSignal(string robotID, out Signal signal) => robotSignals.TryGetValue(robotID, out signal);
+
+    public bool TryReplaceSignal(string robotID, Signal newSignal)
     {
-        if (robotSignals.TryGetValue(robotID, out var signal))
-        {
-            return signal;
-        }
-        return null;
+        if (newSignal == null || string.IsNullOrWhiteSpace(robotID)) return false;
+        robotSignals[robotID] = newSignal;
+        return true;
     }
 
-    public Signal SetSignal(string robotID, Signal newSignal)
+    public bool TryGetTargetAngles(string robotID, out float[] angles)
     {
-        if (robotSignals.ContainsKey(robotID))
-        {
-            robotSignals[robotID] = newSignal;
-            return newSignal;
-        }
-        return null;
-    }
-
-    // 각도 설정
-    public float[] GetTargetAngles(string robotID)
-    {
-        var signal = GetSignal(robotID);
-        var angles = new float[0];
-        if (signal != null)
+        if (TryGetSignal(robotID, out var signal))
         {
             angles = signal.GetTargetAngles();
+            return true;
         }
-        else
-        {
-            angles = null;
-        }
-        return angles;
+        angles = null;
+        return false;
     }
 
-    public void SetTargetAngles(string robotID, float[] newAngles)
+    public bool TrySetTargetAngles(string robotID, float[] newAngles)
     {
-        var signal = GetSignal(robotID);
-        if (signal != null)
-        {
-            signal.SetTargetAngles(newAngles);
-        }
+        if (!TryGetSignal(robotID, out var signal)) return false;
+        signal.SetTargetAngles(newAngles);
+        return true;
     }
 
-    // 현재 모드 가져오기
     public RobotMode GetMode(string robotID)
     {
-        var signal = GetSignal(robotID);
-        return signal != null ? signal.currentMode : RobotMode.Idle;
+        return TryGetSignal(robotID, out var signal) ? signal.currentMode : RobotMode.Idle;
     }
 
-    public void SetMode(string robotID, RobotMode newMode)
+    public bool TrySetMode(string robotID, RobotMode newMode)
     {
-        var signal = GetSignal(robotID);
-        if (signal != null)
-        {
-            signal.currentMode = newMode;
-        }
+        if (!TryGetSignal(robotID, out var signal)) return false;
+        signal.currentMode = newMode;
         Debug.Log($"[RobotSignalManager] '{robotID}' 모드 변경: {newMode}");
+        return true;
     }
 
-    // 전체 신호 업데이트 (예: Update에서 호출)
     public void UpdateAllModeSignals(string robotID)
     {
-        var signal = GetSignal(robotID);
-        signal.UpdateModeFromSignal();
+        if (TryGetSignal(robotID, out var signal))
+        {
+            signal.UpdateModeFromSignal();
+        }
     }
 
-    // 모드 전체 초기화
     public void ResetAllSignals(string robotID)
     {
-        var signal = GetSignal(robotID);
-        signal.ResetAllSignals();
+        if (TryGetSignal(robotID, out var signal))
+        {
+            signal.ResetAllSignals();
+        }
     }
 }

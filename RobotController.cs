@@ -12,104 +12,87 @@ public enum ControlType { PositionControl };
 public class RobotController : MonoBehaviour
 {
     [Header("로봇 고유 ID")]
-    public string robotID = "Robot_01";
+    [SerializeField] private string robotID = "Robot_01";
 
     [Header("로봇 모델")]
-    public RobotModel robotModel;
+    [SerializeField] private RobotModel robotModel;
 
     [Header("로봇 신호 관리자")]
-    public RobotSignalManager signalManager;
+    [SerializeField] private RobotSignalManager signalManager;
 
     [Header("ArticulationBody 제어 설정")]
-    public ControlType control = ControlType.PositionControl;
-    public float stiffness = 10000f;
-    public float damping = 100f;
-    public float forceLimit = 100f;
-    public float speed = 50f;
-    public float torque = 100f;
-    public float acceleration = 5f;
+    [SerializeField] private ControlType control = ControlType.PositionControl;
+    [SerializeField] private float stiffness = 10000f;
+    [SerializeField] private float damping = 100f;
+    [SerializeField] private float forceLimit = 100f;
+    [SerializeField] private float speed = 50f;
+    [SerializeField] private float torque = 100f;
+    [SerializeField] private float acceleration = 5f;
 
     [Header("Set position 설정")]
-    public List<float[]> savedManualModePos = new List<float[]>();
-    public string[] inputManualModePos;
+    [SerializeField] private List<float[]> savedManualModePos = new List<float[]>();
+    [SerializeField] private string[] inputManualModePos;
 
     [Header("Target Pos 저장 및 실행")]
-    public Animator IKAnimator;
-    public RigBuilder IKRigBuilder;
-    public RigLayer Layer_AniIK;
-    public RigLayer Layer_SimulIK;
+    [SerializeField] private Animator IKAnimator;
+    [SerializeField] private RigBuilder IKRigBuilder;
+    [SerializeField] private RigLayer Layer_AniIK;
+    [SerializeField] private RigLayer Layer_SimulIK;
+
     private bool autoMode = true;
     private bool manualMode = false;
 
-    void Start()
+    private void Awake()
     {
-        // 로봇 등록
-        robotID = this.gameObject.name;
-        signalManager = RobotSignalManager.Instance;
-        signalManager.RegisterRobotSignal(robotID, robotModel.articulationChain);
-
-        if (robotModel == null)
-            robotModel = FindObjectOfType<RobotModel>();
-
-        robotModel.InitializeJointStates();
-
-        foreach (ArticulationBody joint in robotModel.articulationChain)
-        {
-            if (joint.name == "base_link") continue;
-
-            joint.gameObject.AddComponent<JointController>();
-            joint.jointFriction = 10;
-            joint.angularDamping = 10;
-            var drive = joint.xDrive;
-            drive.forceLimit = forceLimit;
-            joint.xDrive = drive;
-        }
-
-        if (inputManualModePos != null)
-            savedManualModePos = StringTofloatList(inputManualModePos);
+        robotModel ??= GetComponent<RobotModel>();
+        signalManager ??= RobotSignalManager.Instance;
     }
 
-    void Update()
+    private void Start()
     {
-        switch (signalManager.GetMode(robotID))
+        robotID = string.IsNullOrWhiteSpace(robotID) ? gameObject.name : robotID;
+
+        if (robotModel == null)
+        {
+            Debug.LogError("[RobotController] RobotModel이 필요합니다.");
+            enabled = false;
+            return;
+        }
+
+        robotModel.BuildJointCache();
+
+        if (signalManager != null)
+        {
+            signalManager.RegisterRobotSignal(robotID, robotModel.ArticulationChain);
+        }
+
+        ConfigureJoints();
+
+        if (inputManualModePos != null)
+        {
+            savedManualModePos = StringToFloatList(inputManualModePos);
+        }
+    }
+
+    private void Update()
+    {
+        switch (signalManager?.GetMode(robotID) ?? RobotMode.Idle)
         {
             case RobotMode.Idle:
-                manualMode = true;
-                autoMode = false;
-                Layer_AniIK.active = false;
-                Layer_SimulIK.active = false;
-                IKRigBuilder.enabled = false;
-                IKAnimator.enabled = false;
+                SetManualModeActive(true);
                 SetManualPos(0);
                 break;
             case RobotMode.Manual:
-                manualMode = true;
-                autoMode = false;
-                Layer_AniIK.active = false;
-                Layer_SimulIK.active = false;
-                IKRigBuilder.enabled = false;
-                IKAnimator.enabled = false;
+                SetManualModeActive(true);
                 break;
             case RobotMode.Auto:
-                manualMode = false;
-                autoMode = true;
-                Layer_AniIK.active = true;
-                Layer_SimulIK.active = false;
-                IKRigBuilder.enabled = true;
-                IKAnimator.enabled = true;
+                SetAutoModeActive(Layer_AniIK);
                 break;
             case RobotMode.Simulate:
-                manualMode = false;
-                autoMode = true;
-                Layer_AniIK.active = false;
-                Layer_SimulIK.active = true;
-                IKRigBuilder.enabled = true;
-                IKAnimator.enabled = true;
+                SetAutoModeActive(Layer_SimulIK);
                 break;
             case RobotMode.EmergencyStop:
                 EmergencyStop();
-                break;
-            default:
                 break;
         }
 
@@ -119,28 +102,59 @@ public class RobotController : MonoBehaviour
         }
     }
 
+    private void SetManualModeActive(bool active)
+    {
+        manualMode = active;
+        autoMode = !active;
+        Layer_AniIK.active = false;
+        Layer_SimulIK.active = false;
+        IKRigBuilder.enabled = false;
+        IKAnimator.enabled = false;
+    }
+
+    private void SetAutoModeActive(RigLayer targetLayer)
+    {
+        manualMode = false;
+        autoMode = true;
+        Layer_AniIK.active = targetLayer == Layer_AniIK;
+        Layer_SimulIK.active = targetLayer == Layer_SimulIK;
+        IKRigBuilder.enabled = true;
+        IKAnimator.enabled = true;
+    }
+
+    private void ConfigureJoints()
+    {
+        foreach (var joint in robotModel.ArticulationChain)
+        {
+            if (joint.name == "base_link") continue;
+
+            var controller = joint.GetComponent<JointController>() ?? joint.gameObject.AddComponent<JointController>();
+            controller.jointFriction = 10;
+            controller.angularDamping = 10;
+
+            var drive = joint.xDrive;
+            drive.forceLimit = forceLimit;
+            joint.xDrive = drive;
+        }
+    }
+
     public void SetJointTarget(int index, float angle)
     {
-        if (index < 0 || index >= robotModel.articulationChain.Length) return;
-
-        var joint = robotModel.articulationChain[index];
-        angle = Mathf.Clamp(angle, joint.xDrive.lowerLimit, joint.xDrive.upperLimit);
-
-        var drive = joint.xDrive;
-        drive.target = angle;
-        joint.xDrive = drive;
-
-        robotModel.jointStates[index].currentAngle = angle;
-        signalManager.SetTargetAngles(robotID, robotModel.GetAllJointAngles());
+        if (robotModel.TryUpdateJointAngle(index, angle))
+        {
+            signalManager?.TrySetTargetAngles(robotID, robotModel.GetAllJointAngles());
+            UpdateDirection(index);
+        }
     }
 
     public void SetManualPos(int index)
     {
         if (index < 0 || index >= savedManualModePos.Count) return;
+        var targetPose = savedManualModePos[index];
 
-        for (int i = 0; i < robotModel.articulationChain.Length && i < savedManualModePos[index].Length; i++)
+        for (int i = 0; i < robotModel.Joints.Count && i < targetPose.Length; i++)
         {
-            SetJointTarget(i, savedManualModePos[index][i]);
+            SetJointTarget(i, targetPose[i]);
         }
     }
 
@@ -149,27 +163,27 @@ public class RobotController : MonoBehaviour
         if (manualMode)
         {
             manualMode = false;
-            for (int i = 0; i < robotModel.articulationChain.Length; i++)
+            for (int i = 0; i < robotModel.Joints.Count; i++)
             {
-                float currentAngle = robotModel.articulationChain[i].jointPosition[0] * Mathf.Rad2Deg;
-                robotModel.UpdateJointAngle(robotModel.articulationChain[i].name, currentAngle);
+                robotModel.Joints[i].SyncFromPhysics();
                 UpdateDirection(i);
             }
         }
         else if (autoMode)
         {
-            autoMode = false; // 자동 모드 해제
-            Layer_AniIK.active = false; // IK 타겟 비활성화
-            Layer_SimulIK.active = false; // IK 시뮬레이션 타겟 비활성화
+            autoMode = false;
+            Layer_AniIK.active = false;
+            Layer_SimulIK.active = false;
         }
     }
 
     private void WaitUntilReached()
     {
-        for (int i = 0; i < robotModel.articulationChain.Length; i++)
+        for (int i = 0; i < robotModel.Joints.Count; i++)
         {
-            float current = robotModel.articulationChain[i].xDrive.target;
-            float target = Mathf.RoundToInt(robotModel.jointStates[i].currentAngle);
+            var joint = robotModel.Joints[i];
+            float current = joint.Body.xDrive.target;
+            float target = Mathf.RoundToInt(joint.State.CurrentAngle);
             float diff = Mathf.Abs(current - target);
 
             if (diff > 1f)
@@ -181,14 +195,15 @@ public class RobotController : MonoBehaviour
 
     private void UpdateDirection(int index)
     {
-        var joint = robotModel.articulationChain[index];
-        var controller = joint.GetComponent<JointController>();
+        var joint = robotModel.Joints[index];
+        var controller = joint.Body.GetComponent<JointController>();
+        if (controller == null) return;
 
         if (controller.controltype != control)
             UpdateControlType(controller);
 
-        float current = joint.xDrive.target;
-        float desired = robotModel.jointStates[index].currentAngle;
+        float current = joint.Body.xDrive.target;
+        float desired = joint.State.CurrentAngle;
 
         if (Mathf.Approximately(desired, current))
             controller.direction = RotationDirection.None;
@@ -198,9 +213,9 @@ public class RobotController : MonoBehaviour
             controller.direction = RotationDirection.Negative;
     }
 
-    private List<float[]> StringTofloatList(string[] input)
+    private List<float[]> StringToFloatList(string[] input)
     {
-        List<float[]> list = new List<float[]>();
+        var list = new List<float[]>();
         foreach (string line in input)
         {
             string[] values = line.Split(',');
